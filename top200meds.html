@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Top 200 Drugs Flashcards</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    select {
+      padding: 10px;
+      width: 600px;
+      margin-bottom: 20px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    .card {
+      perspective: 1000px;
+      width: 600px;
+      height: 250px;
+      margin: 0 auto;
+      cursor: pointer;
+      position: relative;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      padding: 20px;
+      box-sizing: border-box;
+      overflow-y: auto;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+    .front {
+      font-size: 30px;
+      font-weight: bold;
+      margin-top: 60px;
+    }
+    .category, .brand, .generic, .indication, .tip {
+      font-size: 18px;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+.generic {
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.brand {
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 20px; 
+}
+   .category{
+   text-align:center;
+	margin-bottom: 30px; 
+  }
+    .controls {
+      margin-top: 30px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 0 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      background: #0078D7;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #005fa3;
+    }
+    .counter {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>💊 Top 200 Drugs Flashcards</h1>
+
+<select id="categorySelect" onchange="filterByCategory()">
+  <!-- Options will be populated dynamically -->
+</select>
+
+  <div class="card" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+      <div class="card-front">
+        <div class="front" id="front"></div>
+      </div>
+      <div class="card-back">
+        <div class="back">
+          <div class="generic" id="generic"></div>
+          <div class="brand" id="brand"></div>
+          <div class="category" id="category"></div>
+          <div class="indication" id="indication"></div>
+          <div class="tip" id="tip"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="prevCard()">⬅ Back</button>
+    <button onclick="nextCard()">Next ➡</button>
+  </div>
+  <div class="counter" id="counter"></div>
+
+  <script>
+    const flashcards = [
+  {
+    category: "Antibacterial / Antiprotozoal",
+    brand: "Flagyl",
+    generic: "Metronidazole",
+    indication: "Bacterial infections, Protozoal infections",
+    tip: "💡 'Metronidazole fights bugs and parasites'"
+  },
+  {
+    category: "Antibacterial drug",
+    brand: "Bactroban",
+    generic: "Mupirocin",
+    indication: "Topical bacterial infections (e.g., impetigo)",
+    tip: "💡 'Mupirocin stops skin bugs fast'"
+  },
+  {
+    category: "Antibacterial drug",
+    brand: "Cleocin",
+    generic: "Clindamycin",
+    indication: "Serious bacterial infections, acne",
+    tip: "💡 'Clindamycin clears deep infections'"
+  },
+  {
+    category: "Anticholinergic drug",
+    brand: "Spiriva",
+    generic: "Tiotropium",
+    indication: "COPD, Asthma",
+    tip: "💡 'Tiotropium opens airways with long-lasting relief'"
+  },
+  {
+    category: "Antidepressant",
+    brand: "Desyrel",
+    generic: "Trazodone",
+    indication: "Depression, Insomnia",
+    tip: "💡 'Trazodone helps mood and sleep'"
+  },
+  {
+    category: "Antidiabetic drug",
+    brand: "Glucotrol",
+    generic: "Glipizide",
+    indication: "Type 2 Diabetes Mellitus",
+    tip: "💡 'Glipizide boosts insulin to lower blood sugar'"
+  },
+  {
+    category: "Antifungal drug",
+    brand: "Diflucan",
+    generic: "Fluconazole",
+    indication: "Fungal infections (e.g., candidiasis)",
+    tip: "💡 'Fluconazole flushes out fungus'"
+  },
+  {
+    category: "Antifungal drug",
+    brand: "Nizoral Topical",
+    generic: "Ketoconazole",
+    indication: "Topical fungal infections",
+    tip: "💡 'Ketoconazole kills skin fungus'"
+  },
+  {
+    category: "Anti-gout drug",
+    brand: "Zyloprim",
+    generic: "Allopurinol",
+    indication: "Gout, Kidney stones, Hyperuricemia",
+    tip: "💡 'Allopurinol lowers uric acid to prevent gout attacks'"
+  },
+  {
+    category: "Antihistamine",
+    brand: "Zyrtec",
+    generic: "Cetirizine",
+    indication: "Allergic rhinitis, Urticaria",
+    tip: "💡 'Cetirizine calms sneezes and itches'"
+  },
+  {
+    category: "Antihistamine",
+    brand: "Allegra",
+    generic: "Fexofenadine",
+    indication: "Seasonal allergies",
+    tip: "💡 'Fexofenadine fights allergy symptoms without drowsiness'"
+  },
+  {
+    category: "Antihypertensive",
+    brand: "Norvasc",
+    generic: "Amlodipine",
+    indication: "High blood pressure, angina",
+    tip: "💡 'Amlodipine relaxes blood vessels to lower pressure'"
+  },
+  {
+    category: "Antihypertensive",
+    brand: "Zestril",
+    generic: "Lisinopril",
+    indication: "Hypertension, Heart failure",
+    tip: "💡 'Lisinopril protects the heart and kidneys'"
+  },
+  {
+    category: "Antihypertensive",
+    brand: "Cozaar",
+    generic: "Losartan",
+    indication: "Hypertension, Stroke prevention",
+    tip: "💡 'Losartan lowers pressure and protects kidneys'"
+  },
+  {
+    category: "Antihypertensive",
+    brand: "Diovan",
+    generic: "Valsartan",
+    indication: "Hypertension, Heart failure",
+    tip: "💡 'Valsartan keeps your heart and vessels in check'"
+  },
+  {
+    category: "Antihypertensive",
+    brand: "Tenormin",
+    generic: "Atenolol",
+    indication: "Hypertension, Angina, Post-MI",
+    tip: "💡 'Atenolol slows the heart to reduce strain'"
+  },
+  {
+    category: "Antihypertensive",
+    brand: "Toprol XL",
+    generic: "Metoprolol succinate",
+    indication: "Hypertension, Heart failure, Angina",
+    tip: "💡 'Metoprolol calms the heart’s rhythm'"
+  },
+  {
+    category: "Antihypertensive",
+    brand: "Lopressor",
+    generic: "Metoprolol tartrate",
+    indication: "Hypertension, Angina, Post-MI",
+    tip: "💡 'Tartrate = immediate release; Succinate = extended release'"
+  },
+  {
+    category: "Antihypertensive",
+    brand: "Coreg",
+    generic: "Carvedilol",
+    indication: "Heart failure, Hypertension",
+    tip: "💡 'Carvedilol protects the heart with dual action'"
+  },
+  {
+    category: "Antihypertensive",
+    brand: "HydroDiuril",
+    generic: "Hydrochlorothiazide",
+    indication: "Hypertension, Edema",
+    tip: "💡 'HCTZ helps shed excess fluid and lower pressure'"
+  },
+  {
+  category: "Antihypertensive",
+  brand: "Prinivil",
+  generic: "Lisinopril",
+  indication: "Hypertension, Heart failure",
+  tip: "💡 'Lisinopril is an ACE inhibitor that protects the heart and kidneys'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Accupril",
+  generic: "Quinapril",
+  indication: "Hypertension, Heart failure",
+  tip: "💡 'Quinapril is another ACE inhibitor for blood pressure control'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Altace",
+  generic: "Ramipril",
+  indication: "Hypertension, Heart failure",
+  tip: "💡 'Ramipril helps reduce cardiovascular risk'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Vasotec",
+  generic: "Enalapril",
+  indication: "Hypertension, Heart failure",
+  tip: "💡 'Enalapril is an ACE inhibitor used for heart and kidney protection'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Lotensin",
+  generic: "Benazepril",
+  indication: "Hypertension",
+  tip: "💡 'Benazepril lowers blood pressure by relaxing blood vessels'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Capoten",
+  generic: "Captopril",
+  indication: "Hypertension, Heart failure",
+  tip: "💡 'Captopril is short-acting and often used in emergencies'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Avapro",
+  generic: "Irbesartan",
+  indication: "Hypertension, Diabetic nephropathy",
+  tip: "💡 'Irbesartan protects kidneys in diabetic patients'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Benicar",
+  generic: "Olmesartan",
+  indication: "Hypertension",
+  tip: "💡 'Olmesartan is an ARB that lowers blood pressure effectively'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Micardis",
+  generic: "Telmisartan",
+  indication: "Hypertension",
+  tip: "💡 'Telmisartan may also have metabolic benefits'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Avodart",
+  generic: "Dutasteride",
+  indication: "Benign prostatic hyperplasia (BPH)",
+  tip: "💡 'Dutasteride shrinks the prostate by blocking DHT'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Hytrin",
+  generic: "Terazosin",
+  indication: "Hypertension, BPH",
+  tip: "💡 'Terazosin relaxes smooth muscle in blood vessels and prostate'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Cardura",
+  generic: "Doxazosin",
+  indication: "Hypertension, BPH",
+  tip: "💡 'Doxazosin is an alpha-blocker used for dual action'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Catapres",
+  generic: "Clonidine",
+  indication: "Hypertension, ADHD, withdrawal symptoms",
+  tip: "💡 'Clonidine calms the nervous system to lower BP'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Apresoline",
+  generic: "Hydralazine",
+  indication: "Hypertension, Heart failure (with nitrates)",
+  tip: "💡 'Hydralazine is a direct vasodilator used in combo therapy'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Minipress",
+  generic: "Prazosin",
+  indication: "Hypertension, PTSD-related nightmares",
+  tip: "💡 'Prazosin blocks alpha receptors to lower BP and help sleep'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Trandate",
+  generic: "Labetalol",
+  indication: "Hypertension, especially in pregnancy",
+  tip: "💡 'Labetalol is a mixed beta/alpha blocker used in emergencies'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Zebeta",
+  generic: "Bisoprolol",
+  indication: "Hypertension, Heart failure",
+  tip: "💡 'Bisoprolol is cardioselective and used in heart failure'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Inderal",
+  generic: "Propranolol",
+  indication: "Hypertension, Migraine prevention, Anxiety",
+  tip: "💡 'Propranolol is non-selective and crosses the blood-brain barrier'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Calan",
+  generic: "Verapamil",
+  indication: "Hypertension, Arrhythmias, Angina",
+  tip: "💡 'Verapamil slows heart rate and relaxes vessels'"
+},
+{
+  category: "Antihypertensive",
+  brand: "Cardizem",
+  generic: "Diltiazem",
+  indication: "Hypertension, Arrhythmias, Angina",
+  tip: "💡 'Diltiazem is a rate-controlling calcium channel blocker'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Lipitor",
+  generic: "Atorvastatin",
+  indication: "High cholesterol, cardiovascular risk reduction",
+  tip: "💡 'Atorvastatin lowers LDL and protects the heart'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Zocor",
+  generic: "Simvastatin",
+  indication: "High cholesterol, cardiovascular risk reduction",
+  tip: "💡 'Simvastatin is a statin that lowers cholesterol levels'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Crestor",
+  generic: "Rosuvastatin",
+  indication: "High cholesterol, cardiovascular risk reduction",
+  tip: "💡 'Rosuvastatin is potent and long-acting'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Mevacor",
+  generic: "Lovastatin",
+  indication: "High cholesterol",
+  tip: "💡 'Lovastatin is taken with food to improve absorption'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Pravachol",
+  generic: "Pravastatin",
+  indication: "High cholesterol",
+  tip: "💡 'Pravastatin is less likely to interact with other drugs'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Lopid",
+  generic: "Gemfibrozil",
+  indication: "High triglycerides",
+  tip: "💡 'Gemfibrozil targets triglycerides more than LDL'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Tricor",
+  generic: "Fenofibrate",
+  indication: "High triglycerides, mixed dyslipidemia",
+  tip: "💡 'Fenofibrate helps reduce triglycerides and increase HDL'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Zetia",
+  generic: "Ezetimibe",
+  indication: "High cholesterol",
+  tip: "💡 'Ezetimibe blocks cholesterol absorption in the gut'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Vytorin",
+  generic: "Ezetimibe + Simvastatin",
+  indication: "High cholesterol",
+  tip: "💡 'Vytorin combines absorption and synthesis inhibition'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Welchol",
+  generic: "Colesevelam",
+  indication: "High cholesterol, Type 2 diabetes",
+  tip: "💡 'Colesevelam binds bile acids to lower LDL'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Questran",
+  generic: "Cholestyramine",
+  indication: "High cholesterol, pruritus from liver disease",
+  tip: "💡 'Cholestyramine is a powder that binds bile acids'"
+},
+{
+  category: "Antihyperlipidemic",
+  brand: "Niaspan",
+  generic: "Niacin (extended-release)",
+  indication: "High cholesterol, high triglycerides",
+  tip: "💡 'Niacin raises HDL but may cause flushing'"
+},
+{
+  category: "Antiplatelet",
+  brand: "Plavix",
+  generic: "Clopidogrel",
+  indication: "Stroke, MI prevention, stent protection",
+  tip: "💡 'Clopidogrel prevents platelets from sticking together'"
+},
+{
+  category: "Antiplatelet",
+  brand: "Effient",
+  generic: "Prasugrel",
+  indication: "Acute coronary syndrome, stent protection",
+  tip: "💡 'Prasugrel is more potent but has higher bleeding risk'"
+},
+{
+  category: "Antiplatelet",
+  brand: "Brilinta",
+  generic: "Ticagrelor",
+  indication: "Acute coronary syndrome, stent protection",
+  tip: "💡 'Ticagrelor is reversible and fast-acting'"
+},
+{
+  category: "Antiplatelet",
+  brand: "Aspirin",
+  generic: "Acetylsalicylic acid",
+  indication: "Stroke, MI prevention, pain, inflammation",
+  tip: "💡 'Aspirin irreversibly inhibits platelets'"
+},
+{
+  category: "Anticoagulant",
+  brand: "Coumadin",
+  generic: "Warfarin",
+  indication: "DVT, PE, stroke prevention in AFib",
+  tip: "💡 'Warfarin requires INR monitoring and dietary consistency'"
+},
+{
+  category: "Anticoagulant",
+  brand: "Xarelto",
+  generic: "Rivaroxaban",
+  indication: "DVT, PE, stroke prevention in AFib",
+  tip: "💡 'Rivaroxaban is a once-daily oral anticoagulant'"
+},
+{
+  category: "Anticoagulant",
+  brand: "Eliquis",
+  generic: "Apixaban",
+  indication: "DVT, PE, stroke prevention in AFib",
+  tip: "💡 'Apixaban is preferred for lower bleeding risk'"
+},
+{
+  category: "Anticoagulant",
+  brand: "Pradaxa",
+  generic: "Dabigatran",
+  indication: "Stroke prevention in AFib, DVT, PE",
+  tip: "💡 'Dabigatran is a direct thrombin inhibitor'"
+},
+{
+  category: "Anticoagulant",
+  brand: "Lovenox",
+  generic: "Enoxaparin",
+  indication: "DVT prophylaxis, treatment of PE",
+  tip: "💡 'Enoxaparin is a low molecular weight heparin given subcutaneously'"
+},
+{
+  category: "Anticoagulant",
+  brand: "Heparin",
+  generic: "Heparin",
+  indication: "DVT, PE, anticoagulation during procedures",
+  tip: "💡 'Heparin works fast and is monitored by aPTT'"
+},
+{
+  category: "Anticoagulant reversal",
+  brand: "Protamine sulfate",
+  generic: "Protamine sulfate",
+  indication: "Heparin overdose",
+  tip: "💡 'Protamine neutralizes heparin’s effects'"
+},
+{
+  category: "Anticoagulant reversal",
+  brand: "Vitamin K",
+  generic: "Phytonadione",
+  indication: "Warfarin reversal",
+  tip: "💡 'Vitamin K restores clotting factors blocked by warfarin'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Glucophage",
+  generic: "Metformin",
+  indication: "Type 2 Diabetes Mellitus",
+  tip: "💡 'Metformin improves insulin sensitivity and lowers glucose production'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Amaryl",
+  generic: "Glimepiride",
+  indication: "Type 2 Diabetes Mellitus",
+  tip: "💡 'Glimepiride stimulates insulin release from the pancreas'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Actos",
+  generic: "Pioglitazone",
+  indication: "Type 2 Diabetes Mellitus",
+  tip: "💡 'Pioglitazone improves insulin sensitivity but may cause weight gain'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Januvia",
+  generic: "Sitagliptin",
+  indication: "Type 2 Diabetes Mellitus",
+  tip: "💡 'Sitagliptin enhances incretin hormones to regulate glucose'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Trulicity",
+  generic: "Dulaglutide",
+  indication: "Type 2 Diabetes Mellitus",
+  tip: "💡 'Dulaglutide is a once-weekly GLP-1 agonist'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Ozempic",
+  generic: "Semaglutide",
+  indication: "Type 2 Diabetes Mellitus",
+  tip: "💡 'Semaglutide lowers A1c and supports weight loss'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Lantus",
+  generic: "Insulin glargine",
+  indication: "Type 1 and Type 2 Diabetes Mellitus",
+  tip: "💡 'Glargine is a long-acting basal insulin'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Humalog",
+  generic: "Insulin lispro",
+  indication: "Type 1 and Type 2 Diabetes Mellitus",
+  tip: "💡 'Lispro is rapid-acting and taken with meals'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Novolog",
+  generic: "Insulin aspart",
+  indication: "Type 1 and Type 2 Diabetes Mellitus",
+  tip: "💡 'Aspart is another rapid-acting insulin'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Levemir",
+  generic: "Insulin detemir",
+  indication: "Type 1 and Type 2 Diabetes Mellitus",
+  tip: "💡 'Detemir is long-acting and may be dosed once or twice daily'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Toujeo",
+  generic: "Insulin glargine (U-300)",
+  indication: "Type 1 and Type 2 Diabetes Mellitus",
+  tip: "💡 'Toujeo is ultra-long-acting and concentrated'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Tresiba",
+  generic: "Insulin degludec",
+  indication: "Type 1 and Type 2 Diabetes Mellitus",
+  tip: "💡 'Degludec has the longest duration of action among insulins'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Rybelsus",
+  generic: "Semaglutide (oral)",
+  indication: "Type 2 Diabetes Mellitus",
+  tip: "💡 'Oral semaglutide offers GLP-1 benefits without injections'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Farxiga",
+  generic: "Dapagliflozin",
+  indication: "Type 2 Diabetes Mellitus, Heart failure",
+  tip: "💡 'Dapagliflozin helps with glucose and heart protection'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Jardiance",
+  generic: "Empagliflozin",
+  indication: "Type 2 Diabetes Mellitus, Heart failure",
+  tip: "💡 'Empagliflozin reduces cardiovascular risk and glucose levels'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Invokana",
+  generic: "Canagliflozin",
+  indication: "Type 2 Diabetes Mellitus",
+  tip: "💡 'Canagliflozin promotes glucose excretion via the kidneys'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Bydureon",
+  generic: "Exenatide (extended-release)",
+  indication: "Type 2 Diabetes Mellitus",
+  tip: "💡 'Exenatide helps regulate glucose and slows gastric emptying'"
+},
+{
+  category: "Antidiabetic drug",
+  brand: "Symlin",
+  generic: "Pramlintide",
+  indication: "Type 1 and Type 2 Diabetes Mellitus (adjunct)",
+  tip: "💡 'Pramlintide mimics amylin to control post-meal glucose'"
+},
+{
+  category: "Thyroid hormone",
+  brand: "Synthroid",
+  generic: "Levothyroxine",
+  indication: "Hypothyroidism",
+  tip: "💡 'Levothyroxine replaces T4 hormone for energy and metabolism'"
+},
+{
+  category: "Thyroid hormone",
+  brand: "Armour Thyroid",
+  generic: "Thyroid desiccated",
+  indication: "Hypothyroidism",
+  tip: "💡 'Natural thyroid hormone from pig thyroid glands'"
+},
+{
+  category: "Thyroid hormone",
+  brand: "Cytomel",
+  generic: "Liothyronine",
+  indication: "Hypothyroidism",
+  tip: "💡 'Liothyronine is synthetic T3 for faster action'"
+},
+{
+  category: "Osteoporosis treatment",
+  brand: "Fosamax",
+  generic: "Alendronate",
+  indication: "Osteoporosis, Paget’s disease",
+  tip: "💡 'Alendronate builds bone and must be taken upright'"
+},
+{
+  category: "Osteoporosis treatment",
+  brand: "Boniva",
+  generic: "Ibandronate",
+  indication: "Osteoporosis",
+  tip: "💡 'Ibandronate is taken monthly to strengthen bones'"
+},
+{
+  category: "Osteoporosis treatment",
+  brand: "Actonel",
+  generic: "Risedronate",
+  indication: "Osteoporosis",
+  tip: "💡 'Risedronate helps prevent fractures in postmenopausal women'"
+},
+{
+  category: "Osteoporosis treatment",
+  brand: "Prolia",
+  generic: "Denosumab",
+  indication: "Osteoporosis",
+  tip: "💡 'Denosumab is an injection that slows bone breakdown'"
+},
+{
+  category: "Osteoporosis treatment",
+  brand: "Evista",
+  generic: "Raloxifene",
+  indication: "Osteoporosis, breast cancer prevention",
+  tip: "💡 'Raloxifene mimics estrogen to protect bones'"
+},
+{
+  category: "Osteoporosis treatment",
+  brand: "Miacalcin",
+  generic: "Calcitonin",
+  indication: "Osteoporosis, Paget’s disease",
+  tip: "💡 'Calcitonin regulates calcium and slows bone loss'"
+},
+{
+  category: "Hormone replacement",
+  brand: "Premarin",
+  generic: "Conjugated estrogens",
+  indication: "Menopausal symptoms, osteoporosis prevention",
+  tip: "💡 'Premarin relieves hot flashes and supports bone health'"
+},
+{
+  category: "Hormone replacement",
+  brand: "Estrace",
+  generic: "Estradiol",
+  indication: "Menopausal symptoms, hormone therapy",
+  tip: "💡 'Estradiol is bioidentical estrogen for symptom relief'"
+},
+{
+  category: "Hormone replacement",
+  brand: "Prometrium",
+  generic: "Progesterone",
+  indication: "Hormone therapy, menstrual regulation",
+  tip: "💡 'Progesterone balances estrogen and supports pregnancy'"
+},
+{
+  category: "Hormone replacement",
+  brand: "Androgel",
+  generic: "Testosterone",
+  indication: "Hypogonadism in males",
+  tip: "💡 'Testosterone gel restores male hormone levels'"
+},
+{
+  category: "Hormonal contraceptive",
+  brand: "Ortho Tri-Cyclen",
+  generic: "Ethinyl estradiol + norgestimate",
+  indication: "Birth control, acne",
+  tip: "💡 'Combination pill regulates cycles and prevents pregnancy'"
+},
+{
+  category: "Hormonal contraceptive",
+  brand: "Yaz",
+  generic: "Ethinyl estradiol + drospirenone",
+  indication: "Birth control, PMDD, acne",
+  tip: "💡 'Yaz helps mood and skin while preventing pregnancy'"
+},
+{
+  category: "Hormonal contraceptive",
+  brand: "NuvaRing",
+  generic: "Ethinyl estradiol + etonogestrel",
+  indication: "Birth control",
+  tip: "💡 'NuvaRing is a monthly vaginal ring for contraception'"
+},
+{
+  category: "Hormonal contraceptive",
+  brand: "Depo-Provera",
+  generic: "Medroxyprogesterone",
+  indication: "Birth control, endometriosis",
+  tip: "💡 'Depo shot lasts 3 months and may stop periods'"
+},
+{
+  category: "Hormonal contraceptive",
+  brand: "Plan B One-Step",
+  generic: "Levonorgestrel",
+  indication: "Emergency contraception",
+  tip: "💡 'Plan B prevents ovulation if taken within 72 hours'"
+},
+{
+  category: "Hormonal contraceptive",
+  brand: "Xulane",
+  generic: "Ethinyl estradiol + norelgestromin",
+  indication: "Birth control",
+  tip: "💡 'Xulane is a weekly patch that delivers hormones through the skin'"
+},
+{
+  category: "Hormonal contraceptive",
+  brand: "Mirena",
+  generic: "Levonorgestrel (IUD)",
+  indication: "Birth control, heavy menstrual bleeding",
+  tip: "💡 'Mirena is a long-acting reversible contraceptive'"
+},
+{
+  category: "Hormonal contraceptive",
+  brand: "Skyla",
+  generic: "Levonorgestrel (IUD)",
+  indication: "Birth control",
+  tip: "💡 'Skyla is a smaller IUD for younger or nulliparous women'"
+},
+{
+  category: "Hormonal contraceptive",
+  brand: "Implanon",
+  generic: "Etonogestrel",
+  indication: "Birth control",
+  tip: "💡 'Implanon is a subdermal implant that lasts up to 3 years'"
+},
+{
+  category: "Hormonal contraceptive",
+  brand: "Paragard",
+  generic: "Copper IUD",
+  indication: "Birth control",
+  tip: "💡 'Paragard is hormone-free and lasts up to 10 years'"
+},
+{
+  category: "Hormonal contraceptive",
+  brand: "Ella",
+  generic: "Ulipristal acetate",
+  indication: "Emergency contraception",
+  tip: "💡 'Ella works up to 5 days after unprotected sex'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Abilify",
+  generic: "Aripiprazole",
+  indication: "Schizophrenia, bipolar disorder, depression adjunct",
+  tip: "💡 'Aripiprazole is a partial dopamine agonist'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Seroquel",
+  generic: "Quetiapine",
+  indication: "Schizophrenia, bipolar disorder, depression adjunct",
+  tip: "💡 'Quetiapine is sedating and often used off-label for sleep'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Zyprexa",
+  generic: "Olanzapine",
+  indication: "Schizophrenia, bipolar disorder",
+  tip: "💡 'Olanzapine is effective but may cause weight gain'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Risperdal",
+  generic: "Risperidone",
+  indication: "Schizophrenia, bipolar disorder, autism-related irritability",
+  tip: "💡 'Risperidone may increase prolactin levels'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Geodon",
+  generic: "Ziprasidone",
+  indication: "Schizophrenia, bipolar disorder",
+  tip: "💡 'Ziprasidone must be taken with food for absorption'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Invega",
+  generic: "Paliperidone",
+  indication: "Schizophrenia, schizoaffective disorder",
+  tip: "💡 'Paliperidone is the active metabolite of risperidone'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Latuda",
+  generic: "Lurasidone",
+  indication: "Schizophrenia, bipolar depression",
+  tip: "💡 'Lurasidone is weight-neutral and must be taken with food'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Clozaril",
+  generic: "Clozapine",
+  indication: "Treatment-resistant schizophrenia",
+  tip: "💡 'Clozapine requires blood monitoring for agranulocytosis'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Haldol",
+  generic: "Haloperidol",
+  indication: "Schizophrenia, acute agitation, Tourette’s",
+  tip: "💡 'Haloperidol is a typical antipsychotic with high EPS risk'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Thorazine",
+  generic: "Chlorpromazine",
+  indication: "Psychosis, nausea, hiccups",
+  tip: "💡 'Chlorpromazine is sedating and used for severe agitation'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Prolixin",
+  generic: "Fluphenazine",
+  indication: "Schizophrenia",
+  tip: "💡 'Fluphenazine is available as a long-acting injection'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Trilafon",
+  generic: "Perphenazine",
+  indication: "Schizophrenia, severe nausea",
+  tip: "💡 'Perphenazine is a mid-potency typical antipsychotic'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Navane",
+  generic: "Thiothixene",
+  indication: "Schizophrenia",
+  tip: "💡 'Thiothixene is a high-potency typical antipsychotic'"
+},
+{
+  category: "Antipsychotic",
+  brand: "Loxitane",
+  generic: "Loxapine",
+  indication: "Schizophrenia",
+  tip: "💡 'Loxapine has properties of both typical and atypical antipsychotics'"
+},
+{
+  category: "Antidepressant",
+  brand: "Prozac",
+  generic: "Fluoxetine",
+  indication: "Depression, OCD, bulimia, panic disorder",
+  tip: "💡 'Fluoxetine is energizing and has a long half-life'"
+},
+{
+  category: "Antidepressant",
+  brand: "Zoloft",
+  generic: "Sertraline",
+  indication: "Depression, anxiety, PTSD, OCD",
+  tip: "💡 'Sertraline is a go-to SSRI for anxiety and depression'"
+},
+{
+  category: "Antidepressant",
+  brand: "Paxil",
+  generic: "Paroxetine",
+  indication: "Depression, anxiety, panic disorder",
+  tip: "💡 'Paroxetine is sedating and may cause weight gain'"
+},
+{
+  category: "Antidepressant",
+  brand: "Celexa",
+  generic: "Citalopram",
+  indication: "Depression",
+  tip: "💡 'Citalopram is well-tolerated but watch QT prolongation'"
+},
+{
+  category: "Antidepressant",
+  brand: "Lexapro",
+  generic: "Escitalopram",
+  indication: "Depression, anxiety",
+  tip: "💡 'Escitalopram is the purified version of citalopram'"
+},
+{
+  category: "Antidepressant",
+  brand: "Wellbutrin",
+  generic: "Bupropion",
+  indication: "Depression, smoking cessation",
+  tip: "💡 'Bupropion is activating and doesn’t cause sexual side effects'"
+},
+{
+  category: "Antidepressant",
+  brand: "Effexor XR",
+  generic: "Venlafaxine",
+  indication: "Depression, anxiety, panic disorder",
+  tip: "💡 'Venlafaxine affects both serotonin and norepinephrine'"
+},
+{
+  category: "Antidepressant",
+  brand: "Cymbalta",
+  generic: "Duloxetine",
+  indication: "Depression, anxiety, fibromyalgia, neuropathy",
+  tip: "💡 'Duloxetine helps both mood and pain'"
+},
+{
+  category: "Antidepressant",
+  brand: "Remeron",
+  generic: "Mirtazapine",
+  indication: "Depression, insomnia",
+  tip: "💡 'Mirtazapine increases appetite and helps sleep'"
+},
+{
+  category: "Antidepressant",
+  brand: "Pamelor",
+  generic: "Nortriptyline",
+  indication: "Depression, chronic pain",
+  tip: "💡 'Nortriptyline is a tricyclic with fewer side effects than older TCAs'"
+},
+{
+  category: "Antidepressant",
+  brand: "Elavil",
+  generic: "Amitriptyline",
+  indication: "Depression, neuropathic pain, migraine prevention",
+  tip: "💡 'Amitriptyline is sedating and anticholinergic'"
+},
+{
+  category: "Antidepressant",
+  brand: "Desyrel",
+  generic: "Trazodone",
+  indication: "Depression, insomnia",
+  tip: "💡 'Trazodone is often used off-label for sleep'"
+},
+{
+  category: "Antidepressant",
+  brand: "Anafranil",
+  generic: "Clomipramine",
+  indication: "OCD, depression",
+  tip: "💡 'Clomipramine is especially effective for obsessive thoughts'"
+},
+{
+  category: "Antidepressant",
+  brand: "Tofranil",
+  generic: "Imipramine",
+  indication: "Depression, bedwetting",
+  tip: "💡 'Imipramine is a tricyclic used in pediatric enuresis'"
+},
+{
+  category: "Antidepressant",
+  brand: "Nardil",
+  generic: "Phenelzine",
+  indication: "Treatment-resistant depression",
+  tip: "💡 'Phenelzine is an MAOI—watch for tyramine interactions'"
+},
+{
+  category: "Antidepressant",
+  brand: "Parnate",
+  generic: "Tranylcypromine",
+  indication: "Treatment-resistant depression",
+  tip: "💡 'Tranylcypromine is a potent MAOI with dietary restrictions'"
+},
+{
+  category: "Mood stabilizer",
+  brand: "Lithobid",
+  generic: "Lithium",
+  indication: "Bipolar disorder",
+  tip: "💡 'Lithium requires blood level monitoring and kidney checks'"
+},
+{
+  category: "Mood stabilizer",
+  brand: "Depakote",
+  generic: "Divalproex sodium",
+  indication: "Bipolar disorder, seizures, migraine prevention",
+  tip: "💡 'Divalproex can cause weight gain and liver issues'"
+},
+{
+  category: "Mood stabilizer",
+  brand: "Tegretol",
+  generic: "Carbamazepine",
+  indication: "Bipolar disorder, seizures, trigeminal neuralgia",
+  tip: "💡 'Carbamazepine may cause blood disorders—monitor CBC'"
+},
+{
+  category: "Mood stabilizer",
+  brand: "Lamictal",
+  generic: "Lamotrigine",
+  indication: "Bipolar depression, seizures",
+  tip: "💡 'Lamotrigine must be titrated slowly to avoid rash'"
+},
+{
+  category: "Anxiolytic",
+  brand: "Xanax",
+  generic: "Alprazolam",
+  indication: "Anxiety, panic disorder",
+  tip: "💡 'Alprazolam is fast-acting but habit-forming'"
+},
+{
+  category: "Anxiolytic",
+  brand: "Ativan",
+  generic: "Lorazepam",
+  indication: "Anxiety, seizures, insomnia",
+  tip: "💡 'Lorazepam is useful for acute anxiety and status epilepticus'"
+},
+{
+  category: "Anxiolytic",
+  brand: "Valium",
+  generic: "Diazepam",
+  indication: "Anxiety, muscle spasms, seizures",
+  tip: "💡 'Diazepam has a long half-life and multiple uses'"
+},
+{
+  category: "Anxiolytic",
+  brand: "Klonopin",
+  generic: "Clonazepam",
+  indication: "Anxiety, panic disorder, seizures",
+  tip: "💡 'Clonazepam is long-acting and used for chronic anxiety'"
+},
+{
+  category: "Anxiolytic",
+  brand: "Buspar",
+  generic: "Buspirone",
+  indication: "Generalized anxiety disorder",
+  tip: "💡 'Buspirone is non-sedating and not habit-forming'"
+},
+{
+  category: "Sedative/Hypnotic",
+  brand: "Ambien",
+  generic: "Zolpidem",
+  indication: "Insomnia",
+  tip: "💡 'Zolpidem helps initiate sleep but may cause sleepwalking'"
+},
+{
+  category: "Sedative/Hypnotic",
+  brand: "Lunesta",
+  generic: "Eszopiclone",
+  indication: "Insomnia",
+  tip: "💡 'Eszopiclone helps with sleep maintenance and has a bitter aftertaste'"
+},
+{
+  category: "Sedative/Hypnotic",
+  brand: "Sonata",
+  generic: "Zaleplon",
+  indication: "Insomnia",
+  tip: "💡 'Zaleplon is ultra-short acting for middle-of-the-night awakenings'"
+},
+{
+  category: "Sedative/Hypnotic",
+  brand: "Rozerem",
+  generic: "Ramelteon",
+  indication: "Insomnia (difficulty falling asleep)",
+  tip: "💡 'Ramelteon targets melatonin receptors and is non-habit-forming'"
+},
+{
+  category: "Sedative/Hypnotic",
+  brand: "Belsomra",
+  generic: "Suvorexant",
+  indication: "Insomnia",
+  tip: "💡 'Suvorexant blocks orexin to promote sleep'"
+},
+{
+  category: "Stimulant",
+  brand: "Adderall",
+  generic: "Amphetamine/dextroamphetamine",
+  indication: "ADHD, narcolepsy",
+  tip: "💡 'Adderall increases focus and alertness via dopamine and norepinephrine'"
+},
+{
+  category: "Stimulant",
+  brand: "Ritalin",
+  generic: "Methylphenidate",
+  indication: "ADHD, narcolepsy",
+  tip: "💡 'Methylphenidate is a first-line stimulant for ADHD'"
+},
+{
+  category: "Stimulant",
+  brand: "Concerta",
+  generic: "Methylphenidate (extended-release)",
+  indication: "ADHD",
+  tip: "💡 'Concerta provides all-day symptom control'"
+},
+{
+  category: "Stimulant",
+  brand: "Vyvanse",
+  generic: "Lisdexamfetamine",
+  indication: "ADHD, binge eating disorder",
+  tip: "💡 'Vyvanse is a prodrug with smoother onset and offset'"
+},
+{
+  category: "Stimulant",
+  brand: "Focalin",
+  generic: "Dexmethylphenidate",
+  indication: "ADHD",
+  tip: "💡 'Dexmethylphenidate is the active isomer of methylphenidate'"
+},
+{
+  category: "Non-stimulant ADHD",
+  brand: "Strattera",
+  generic: "Atomoxetine",
+  indication: "ADHD",
+  tip: "💡 'Atomoxetine is non-stimulant and works via norepinephrine'"
+},
+{
+  category: "Non-stimulant ADHD",
+  brand: "Intuniv",
+  generic: "Guanfacine",
+  indication: "ADHD, hypertension",
+  tip: "💡 'Guanfacine calms hyperactivity and improves focus'"
+},
+{
+  category: "Non-stimulant ADHD",
+  brand: "Kapvay",
+  generic: "Clonidine (extended-release)",
+  indication: "ADHD",
+  tip: "💡 'Kapvay helps with impulsivity and sleep in ADHD'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Keppra",
+  generic: "Levetiracetam",
+  indication: "Seizures",
+  tip: "💡 'Levetiracetam is well-tolerated and doesn’t require titration'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Dilantin",
+  generic: "Phenytoin",
+  indication: "Seizures",
+  tip: "💡 'Phenytoin requires blood level monitoring and may cause gum overgrowth'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Topamax",
+  generic: "Topiramate",
+  indication: "Seizures, migraine prevention",
+  tip: "💡 'Topiramate may cause weight loss and cognitive slowing'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Neurontin",
+  generic: "Gabapentin",
+  indication: "Seizures, neuropathic pain",
+  tip: "💡 'Gabapentin is often used off-label for nerve pain and anxiety'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Lyrica",
+  generic: "Pregabalin",
+  indication: "Neuropathic pain, fibromyalgia, seizures",
+  tip: "💡 'Pregabalin is a controlled substance with calming effects'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Zonegran",
+  generic: "Zonisamide",
+  indication: "Seizures",
+  tip: "💡 'Zonisamide may cause kidney stones and weight loss'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Trileptal",
+  generic: "Oxcarbazepine",
+  indication: "Seizures",
+  tip: "💡 'Oxcarbazepine is similar to carbamazepine but better tolerated'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Gabitril",
+  generic: "Tiagabine",
+  indication: "Seizures",
+  tip: "💡 'Tiagabine increases GABA to calm brain activity'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Felbatol",
+  generic: "Felbamate",
+  indication: "Seizures (refractory cases)",
+  tip: "💡 'Felbamate has serious risks—used only when others fail'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Sabril",
+  generic: "Vigabatrin",
+  indication: "Infantile spasms, refractory seizures",
+  tip: "💡 'Vigabatrin may cause permanent vision loss'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Banzel",
+  generic: "Rufinamide",
+  indication: "Lennox-Gastaut syndrome",
+  tip: "💡 'Rufinamide is used for rare, severe seizure types'"
+},
+{
+  category: "Anticonvulsant",
+  brand: "Onfi",
+  generic: "Clobazam",
+  indication: "Seizures, Lennox-Gastaut syndrome",
+  tip: "💡 'Clobazam is a benzodiazepine used for epilepsy'"
+},
+{
+  category: "Antiparkinson",
+  brand: "Sinemet",
+  generic: "Carbidopa/levodopa",
+  indication: "Parkinson’s disease",
+  tip: "💡 'Levodopa restores dopamine; carbidopa prevents nausea'"
+},
+{
+  category: "Antiparkinson",
+  brand: "Mirapex",
+  generic: "Pramipexole",
+  indication: "Parkinson’s disease, restless legs syndrome",
+  tip: "💡 'Pramipexole mimics dopamine and may cause sleep attacks'"
+},
+{
+  category: "Antiparkinson",
+  brand: "Requip",
+  generic: "Ropinirole",
+  indication: "Parkinson’s disease, restless legs syndrome",
+  tip: "💡 'Ropinirole is a dopamine agonist with fewer motor fluctuations'"
+},
+{
+  category: "Antiparkinson",
+  brand: "Azilect",
+  generic: "Rasagiline",
+  indication: "Parkinson’s disease",
+  tip: "💡 'Rasagiline is an MAO-B inhibitor that boosts dopamine'"
+},
+{
+  category: "Antiparkinson",
+  brand: "Comtan",
+  generic: "Entacapone",
+  indication: "Parkinson’s disease (adjunct to levodopa)",
+  tip: "💡 'Entacapone extends levodopa’s effect by blocking breakdown'"
+},
+{
+  category: "Antiparkinson",
+  brand: "Stalevo",
+  generic: "Carbidopa/levodopa/entacapone",
+  indication: "Parkinson’s disease",
+  tip: "💡 'Stalevo combines three drugs to improve motor control'"
+},
+{
+  category: "Antiparkinson",
+  brand: "Cogentin",
+  generic: "Benztropine",
+  indication: "Parkinson’s disease, drug-induced EPS",
+  tip: "💡 'Benztropine reduces tremors and stiffness'"
+},
+{
+  category: "Antiparkinson",
+  brand: "Artane",
+  generic: "Trihexyphenidyl",
+  indication: "Parkinson’s disease, drug-induced EPS",
+  tip: "💡 'Trihexyphenidyl is anticholinergic and helps with rigidity'"
+},
+{
+  category: "Alzheimer’s treatment",
+  brand: "Aricept",
+  generic: "Donepezil",
+  indication: "Alzheimer’s disease",
+  tip: "💡 'Donepezil boosts acetylcholine to improve memory'"
+},
+{
+  category: "Alzheimer’s treatment",
+  brand: "Namenda",
+  generic: "Memantine",
+  indication: "Moderate to severe Alzheimer’s disease",
+  tip: "💡 'Memantine regulates glutamate to protect brain cells'"
+},
+{
+  category: "Alzheimer’s treatment",
+  brand: "Exelon",
+  generic: "Rivastigmine",
+  indication: "Mild to moderate Alzheimer’s and Parkinson’s dementia",
+  tip: "💡 'Rivastigmine boosts acetylcholine to support memory'"
+},
+{
+  category: "Alzheimer’s treatment",
+  brand: "Razadyne",
+  generic: "Galantamine",
+  indication: "Mild to moderate Alzheimer’s disease",
+  tip: "💡 'Galantamine enhances cholinergic function for cognition'"
+},
+{
+  category: "Multiple sclerosis",
+  brand: "Copaxone",
+  generic: "Glatiramer acetate",
+  indication: "Relapsing forms of multiple sclerosis",
+  tip: "💡 'Glatiramer modulates immune response in MS'"
+},
+{
+  category: "Multiple sclerosis",
+  brand: "Avonex",
+  generic: "Interferon beta-1a",
+  indication: "Relapsing MS",
+  tip: "💡 'Interferon beta reduces inflammation in the CNS'"
+},
+{
+  category: "Migraine treatment",
+  brand: "Imitrex",
+  generic: "Sumatriptan",
+  indication: "Acute migraine attacks",
+  tip: "💡 'Sumatriptan constricts blood vessels to relieve migraine'"
+},
+{
+  category: "Migraine treatment",
+  brand: "Maxalt",
+  generic: "Rizatriptan",
+  indication: "Acute migraine attacks",
+  tip: "💡 'Rizatriptan works quickly and is well tolerated'"
+},
+{
+  category: "Migraine treatment",
+  brand: "Relpax",
+  generic: "Eletriptan",
+  indication: "Acute migraine attacks",
+  tip: "💡 'Eletriptan is effective for moderate to severe migraines'"
+},
+{
+  category: "Migraine prevention",
+  brand: "Topamax",
+  generic: "Topiramate",
+  indication: "Migraine prevention, seizures",
+  tip: "💡 'Topiramate may cause weight loss and tingling'"
+},
+{
+  category: "Migraine prevention",
+  brand: "Inderal",
+  generic: "Propranolol",
+  indication: "Migraine prevention, hypertension, anxiety",
+  tip: "💡 'Propranolol is a beta-blocker that calms the system'"
+},
+{
+  category: "Migraine prevention",
+  brand: "Depakote",
+  generic: "Divalproex sodium",
+  indication: "Migraine prevention, bipolar disorder, seizures",
+  tip: "💡 'Divalproex stabilizes mood and prevents migraines'"
+},
+{
+  category: "Smoking cessation",
+  brand: "Chantix",
+  generic: "Varenicline",
+  indication: "Smoking cessation",
+  tip: "💡 'Varenicline reduces cravings and blocks nicotine effects'"
+},
+{
+  category: "Smoking cessation",
+  brand: "Zyban",
+  generic: "Bupropion",
+  indication: "Smoking cessation, depression",
+  tip: "💡 'Bupropion helps with mood and nicotine withdrawal'"
+},
+{
+  category: "Weight loss",
+  brand: "Qsymia",
+  generic: "Phentermine/topiramate",
+  indication: "Chronic weight management",
+  tip: "💡 'Qsymia suppresses appetite and increases satiety'"
+},
+{
+  category: "Weight loss",
+  brand: "Contrave",
+  generic: "Bupropion/naltrexone",
+  indication: "Chronic weight management",
+  tip: "💡 'Contrave targets cravings and reward pathways'"
+},
+{
+  category: "Weight loss",
+  brand: "Saxenda",
+  generic: "Liraglutide",
+  indication: "Chronic weight management",
+  tip: "💡 'Liraglutide slows digestion and reduces hunger'"
+},
+{
+  category: "Weight loss",
+  brand: "Wegovy",
+  generic: "Semaglutide",
+  indication: "Chronic weight management",
+  tip: "💡 'Semaglutide mimics GLP-1 to curb appetite'"
+},
+{
+  category: "Opioid dependence",
+  brand: "Suboxone",
+  generic: "Buprenorphine/naloxone",
+  indication: "Opioid use disorder",
+  tip: "💡 'Suboxone reduces cravings and blocks opioid effects'"
+},
+{
+  category: "Opioid dependence",
+  brand: "Vivitrol",
+  generic: "Naltrexone (extended-release)",
+  indication: "Opioid and alcohol dependence",
+  tip: "💡 'Vivitrol blocks opioid receptors for a full month'"
+},
+{
+  category: "Opioid dependence",
+  brand: "Methadose",
+  generic: "Methadone",
+  indication: "Opioid dependence, chronic pain",
+  tip: "💡 'Methadone is long-acting and used in maintenance therapy'"
+},
+{
+  category: "Alcohol dependence",
+  brand: "Antabuse",
+  generic: "Disulfiram",
+  indication: "Alcohol dependence",
+  tip: "💡 'Disulfiram causes unpleasant effects if alcohol is consumed'"
+}
+
+];
+
+
+    let current = 0;
+    let filteredCards = [...flashcards];
+
+    function renderCard() {
+      const card = filteredCards[current];
+      document.getElementById("front").textContent = card.generic;
+      document.getElementById("category").textContent = `${card.category}`;
+      document.getElementById("generic").textContent = `${card.generic}`;
+      document.getElementById("brand").textContent = `${card.brand}`;
+      document.getElementById("indication").textContent = `Indication: ${card.indication}`;
+      document.getElementById("tip").textContent = card.tip;
+      document.getElementById("counter").textContent = `Card ${current + 1} of ${filteredCards.length}`;
+      document.querySelector(".card").classList.remove("flipped");
+    }
+
+    function flipCard() {
+      document.querySelector(".card").classList.toggle("flipped");
+    }
+
+    function nextCard() {
+      if (current < filteredCards.length - 1) {
+        current++;
+        renderCard();
+      }
+    }
+
+    function prevCard() {
+      if (current > 0) {
+        current--;
+        renderCard();
+      }
+    }
+
+    function filterByCategory() {
+      const selected = document.getElementById("categorySelect").value;
+      filteredCards = selected === "All"
+        ? [...flashcards]
+        : flashcards.filter(card => card.category === selected);
+      current = 0;
+      renderCard();
+    }
+
+
+function populateCategoryDropdown() {
+  const select = document.getElementById("categorySelect");
+
+  // Get unique categories and sort alphabetically (with "All" first)
+  const categories = ["All", ...Array.from(new Set(
+    flashcards.map(card => card.category)
+  )).sort((a, b) => a.localeCompare(b))];
+
+  // Clear existing options
+  select.innerHTML = "";
+
+  // Add each category to the dropdown
+  categories.forEach(cat => {
+    const option = document.createElement("option");
+    option.value = cat;
+    option.textContent = cat;
+    select.appendChild(option);
+  });
+}
+
+window.onload = function() {
+  populateCategoryDropdown();
+  renderCard();
+};
+
+  </script>
+</body>
+</html>
